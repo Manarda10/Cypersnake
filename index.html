@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080817">
+<title>CYBER SNAKE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 20%, #191044 0%, transparent 55%),
+    #080817;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+.app {
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  padding: 22px 17px 30px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #00f5ff;
+  text-shadow: 0 0 12px #00f5ff, 0 0 30px #0077ff;
+}
+
+.subtitle {
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: #b38aff;
+  margin-top: 7px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+  background: #15142a;
+  border: 1px solid #39306a;
+  border-radius: 13px;
+  padding: 12px 5px;
+  box-shadow: 0 0 12px #6c35ff18;
+}
+
+.stat small {
+  display: block;
+  color: #9d91c5;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+
+.stat strong {
+  color: #00f5ff;
+  font-size: 23px;
+  text-shadow: 0 0 10px #00dfff;
+}
+
+.game-box {
+  position: relative;
+  padding: 8px;
+  border-radius: 17px;
+  background: linear-gradient(135deg,#00eaff,#873dff,#00eaff);
+  box-shadow: 0 0 18px #00dfff55, 0 0 35px #743cff44;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #090b19;
+  border-radius: 11px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 8px;
+  background: #080817df;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+  backdrop-filter: blur(5px);
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay h2 {
+  font-size: 29px;
+  color: #00f5ff;
+  text-shadow: 0 0 15px #00cfff;
+  margin: 0 0 12px;
+}
+
+.overlay p {
+  color: #c2b6e8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.main-btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 15px 35px;
+  color: #080817;
+  font-weight: 900;
+  font-size: 16px;
+  background: linear-gradient(90deg,#00f5ff,#a855f7);
+  box-shadow: 0 0 20px #00eaff66;
+  margin-top: 12px;
+}
+
+.controls {
+  margin: 22px auto 15px;
+  display: grid;
+  grid-template-columns: repeat(3,65px);
+  grid-template-rows: repeat(2,58px);
+  justify-content: center;
+  gap: 8px;
+  direction: ltr;
+}
+
+.control {
+  border: 1px solid #5845a5;
+  background: #19142e;
+  color: #00f5ff;
+  border-radius: 13px;
+  font-size: 25px;
+  box-shadow: 0 0 12px #633cff33;
+  touch-action: none;
+}
+
+.control:active {
+  background: #403078;
+  transform: scale(.94);
+}
+
+.up { grid-column: 2; grid-row: 1; }
+.left { grid-column: 1; grid-row: 2; }
+.down { grid-column: 2; grid-row: 2; }
+.right { grid-column: 3; grid-row: 2; }
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.action {
+  flex: 1;
+  padding: 13px 5px;
+  border-radius: 10px;
+  background: #17152c;
+  border: 1px solid #4d397f;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.action:active {
+  border-color: #00f5ff;
+  color: #00f5ff;
+}
+
+.tip {
+  text-align: center;
+  font-size: 11px;
+  color: #8f86b5;
+  margin-top: 18px;
+  line-height: 1.8;
+}
+
+footer {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #625b87;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">CYBER SNAKE</div>
+  <div class="subtitle">NEON ARCADE EXPERIENCE</div>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <small>النقاط SCORE</small>
+    <strong id="score">0</strong>
+  </div>
+  <div class="stat">
+    <small>المستوى LEVEL</small>
+    <strong id="level">1</strong>
+  </div>
+  <div class="stat">
+    <small>أفضل نتيجة BEST</small>
+    <strong id="best">0</strong>
+  </div>
+</div>
+
+<div class="game-box">
+  <canvas id="game" width="360" height="360"></canvas>
+
+  <div class="overlay" id="overlay">
+    <h2 id="message">CYBER SNAKE</h2>
+    <p id="description">
+      استعد للتحدي!<br>
+      اجمع الطاقة وتجنب الاصطدام.
+    </p>
+    <button class="main-btn" id="startBtn">ابدأ اللعب</button>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="control up" data-dir="up">▲</button>
+  <button class="control left" data-dir="left">◀</button>
+  <button class="control down" data-dir="down">▼</button>
+  <button class="control right" data-dir="right">▶</button>
+</div>
+
+<div class="actions">
+  <button class="action" id="pauseBtn">Ⅱ إيقاف مؤقت</button>
+  <button class="action" id="restartBtn">↻ إعادة اللعب</button>
+</div>
+
+<div class="tip">
+  استخدم أزرار الاتجاهات للتحكم بالدودة.<br>
+  اجمع كرات الطاقة لتزيد نقاطك!
+</div>
+
+<footer>CYBER SNAKE • SYSTEM ONLINE</footer>
+
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const size = 18;
+const total = 20;
+
+let snake, food, direction, nextDirection;
+let score = 0;
+let level = 1;
+let best = Number(localStorage.getItem("cyberBest") || 0);
+let running = false;
+let gameOver = false;
+let timer = null;
+let audio = null;
+
+const overlay = document.getElementById("overlay");
+const startBtn = document.getElementById("startBtn");
+
+document.getElementById("best").textContent = best;
+
+function updateStats() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("level").textContent = level;
+  document.getElementById("best").textContent = best;
+}
+
+function newFood() {
+  do {
+    food = {
+      x: Math.floor(Math.random() * total),
+      y: Math.floor(Math.random() * total)
+    };
+  } while (snake.some(p => p.x === food.x && p.y === food.y));
+}
+
+function reset() {
+  snake = [
+    {x: 9, y: 10},
+    {x: 8, y: 10},
+    {x: 7, y: 10}
+  ];
+
+  direction = {x: 1, y: 0};
+  nextDirection = {x: 1, y: 0};
+  score = 0;
+  level = 1;
+  gameOver = false;
+
+  newFood();
+  updateStats();
+  draw();
+}
+
+function sound(freq = 500) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.frequency.value = freq;
+    oscillator.type = "sine";
+    gain.gain.value = 0.07;
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(
+      0.001, audio.currentTime + 0.12
+    );
+    oscillator.stop(audio.currentTime + 0.12);
+  } catch(e) {}
+}
+
+function draw() {
+  ctx.fillStyle = "#090b19";
+  ctx.fillRect(0, 0, 360, 360);
+
+  // Neon grid
+  ctx.strokeStyle = "#17152e";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 360; i += size) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 360);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(360, i);
+    ctx.stroke();
+  }
+
+  // Energy orb
+  const fx = food.x * size + size / 2;
+  const fy = food.y * size + size / 2;
+
+  ctx.save();
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = "#ff32ce";
+  ctx.fillStyle = "#ff32ce";
+  ctx.beginPath();
+  ctx.arc(fx, fy, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(fx - 2, fy - 2, 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Snake
+  snake.forEach((part, index) => {
+    const x = part.x * size;
+    const y = part.y * size;
+    const head = index === 0;
+
+    ctx.save();
+    ctx.shadowBlur = head ? 18 : 9;
+    ctx.shadowColor = head ? "#00f5ff" : "#9b4dff";
+    ctx.fillStyle = head ? "#00f5ff" : "#8b45ef";
+
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + 2, size - 4, size - 4, 5);
+    ctx.fill();
+
+    if (head) {
+      ctx.fillStyle = "#071323";
+
+      let ex1 = 5, ey1 = 6, ex2 = 12, ey2 = 6;
+
+      if (direction.x === -1) {
+        ex1 = 4; ey1 = 5; ex2 = 4; ey2 = 12;
+      } else if (direction.x === 1) {
+        ex1 = 13; ey1 = 5; ex2 = 13; ey2 = 12;
+      } else if (direction.y === -1) {
+        ex1 = 5; ey1 = 4; ex2 = 12; ey2 = 4;
+      } else {
+        ex1 = 5; ey1 = 13; ex2 = 12; ey2 = 13;
+      }
+
+      ctx.fillRect(x + ex1, y + ey1, 3, 3);
+      ctx.fillRect(x + ex2, y + ey2, 3, 3);
+    }
+
+    ctx.restore();
+  });
+}
+
+function speed() {
+  return Math.max(65, 145 - (level - 1) * 10);
+}
+
+function tick() {
+  if (!running) return;
+
+  direction = nextDirection;
+
+  const head = {
+    x: snake[0].x + direction.x,
+    y: snake[0].y + direction.y
+  };
+
+  const eating = head.x === food.x && head.y === food.y;
+
+  if (
+    head.x < 0 || head.x >= total ||
+    head.y < 0 || head.y >= total ||
+    snake.slice(0, eating ? snake.length : -1)
+      .some(p => p.x === head.x && p.y === head.y)
+  ) {
+    endGame();
+    return;
+  }
+
+  snake.unshift(head);
+
+  if (eating) {
+    score += 10;
+    level = Math.floor(score / 50) + 1;
+    sound(750);
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem("cyberBest", best);
+    }
+
+    newFood();
+    updateStats();
+
+    clearInterval(timer);
+    timer = setInterval(tick, speed());
+  } else {
+    snake.pop();
+  }
+
+  draw();
+}
+
+function start() {
+  if (running) return;
+
+  if (gameOver) reset();
+
+  running = true;
+  overlay.classList.add("hidden");
+  startBtn.textContent = "ابدأ اللعب";
+
+  clearInterval(timer);
+  timer = setInterval(tick, speed());
+  sound(400);
+}
+
+function pause() {
+  if (!running) return;
+
+  running = false;
+  clearInterval(timer);
+
+  document.getElementById("message").textContent = "PAUSED";
+  document.getElementById("description").textContent =
+    "اللعبة متوقفة مؤقتاً. خذ نفساً واستعد!";
+  startBtn.textContent = "متابعة اللعب";
+  overlay.classList.remove("hidden");
+}
+
+function endGame() {
+  running = false;
+  gameOver = true;
+  clearInterval(timer);
+  sound(180);
+
+  document.getElementById("message").textContent = "GAME OVER";
+  document.getElementById("description").textContent =
+    "انتهت اللعبة! نتيجتك: " + score;
+  startBtn.textContent = "العب مجدداً";
+  overlay.classList.remove("hidden");
+}
+
+function changeDirection(dir) {
+  const directions = {
+    up: {x: 0, y: -1},
+    down: {x: 0, y: 1},
+    left: {x: -1, y: 0},
+    right: {x: 1, y: 0}
+  };
+
+  const next = directions[dir];
+  if (!next) return;
+
+  if (next.x === -direction.x && next.y === -direction.y) return;
+
+  nextDirection = next;
+}
+
+document.querySelectorAll(".control").forEach(btn => {
+  btn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    changeDirection(btn.dataset.dir);
+  });
+});
+
+startBtn.addEventListener("click", start);
+
+document.getElementById("pauseBtn").addEventListener("click", pause);
+
+document.getElementById("restartBtn").addEventListener("click", () => {
+  running = false;
+  clearInterval(timer);
+  reset();
+  document.getElementById("message").textContent = "CYBER SNAKE";
+  document.getElementById("description").textContent =
+    "استعد للتحدي! اجمع الطاقة وتجنب الاصطدام.";
+  startBtn.textContent = "ابدأ اللعب";
+  overlay.classList.remove("hidden");
+});
+
+document.addEventListener("keydown", e => {
+  const keys = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    w: "up",
+    s: "down",
+    a: "left",
+    d: "right"
+  };
+
+  if (keys[e.key]) {
+    e.preventDefault();
+    changeDirection(keys[e.key]);
+  }
+
+  if (e.key === " " && running) pause();
+});
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+canvas.addEventListener("touchstart", e => {
+  touchStartX = e.changedTouches[0].clientX;
+  touchStartY = e.changedTouches[0].clientY;
+}, {passive: true});
+
+canvas.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    changeDirection(dx > 0 ? "right" : "left");
+  } else {
+    changeDirection(dy > 0 ? "down" : "up");
+  }
+}, {passive: true});
+
+reset();
+</script>
+</body>
+</html>
+
